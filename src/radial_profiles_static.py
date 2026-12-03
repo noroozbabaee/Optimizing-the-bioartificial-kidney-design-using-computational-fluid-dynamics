@@ -8,6 +8,11 @@ Original file is located at
 """
 
 import pandas as pd
+from postprocess_utils import maybe_show, data_dir as get_data_dir, figures_dir
+
+DATA = get_data_dir("radial_profiles_static")
+OUT = figures_dir("radial_profiles_static")
+
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
@@ -16,7 +21,7 @@ from matplotlib.patches import Patch
 # LOAD COMSOL FILE
 # ============================================================
 
-file = "radialconcentrationdistribution_baselineIO_z=10mm.txt"
+file = str(DATA / "radialconcentrationdistribution_baselineIO_z=10mm.txt")
 
 df = pd.read_csv(
     file,
@@ -171,7 +176,7 @@ ax.add_artist(legend_time)
 
 plt.tight_layout(pad=1.5)
 
-plt.show()
+maybe_show()
 
 import re
 from pathlib import Path
@@ -184,7 +189,7 @@ from matplotlib.patches import Patch
 # FOLDER WITH YOUR FILES
 # ============================================================
 
-DATA_FOLDER = Path(".")
+DATA_FOLDER = DATA  # repo-root-aware data/radial_profiles_static
 
 # ============================================================
 # DOMAIN DEFINITIONS
@@ -227,11 +232,16 @@ def read_comsol_txt(filepath):
             if line.startswith("%"):
                 candidate = line.strip("%").strip()
 
-                if candidate.startswith("r") and "@ t=" in candidate:
+                if candidate.lower().startswith("r") and "@ t=" in candidate:
                     header_line = candidate
                 continue
 
             data_lines.append(line.strip())
+
+    if header_line is None:
+        raise ValueError(
+            f"No COMSOL time-header line (e.g. 'R ... @ t=') found in {filepath}"
+        )
 
     columns = re.split(r"\s{2,}", header_line)
 
@@ -359,14 +369,14 @@ def plot_file(filepath):
     save_name = f"concentration_profile_z{z}.png"
     plt.savefig(save_name, dpi=300)
 
-    plt.show()
+    maybe_show()
 
 
 # ============================================================
 # RUN ONLY FOR z = 10 mm
 # ============================================================
 
-file = DATA_FOLDER / "radialconcentrationdistribution_baselineOI_z=10mm.txt"
+file = DATA / "radialconcentrationdistribution_baselineOI_z=10mm.txt"
 
 print("Plotting", file.name)
 plot_file(file)
@@ -380,7 +390,7 @@ from matplotlib.patches import Patch
 # LOAD COMSOL FILE
 # ============================================================
 
-file = "radialconcentrationdistribution_baselineadjustedOI_z=10mm.txt"
+file = str(DATA / "radialconcentrationdistribution_baselineadjustedOI_z=10mm.txt")
 
 df = pd.read_csv(
     file,
@@ -484,7 +494,7 @@ ax.legend(
 )
 
 plt.tight_layout(pad=1.5)
-plt.show()
+maybe_show()
 
 # ============================================================
 # CONCENTRATION DIFFERENCE: BLOOD - MEMBRANE

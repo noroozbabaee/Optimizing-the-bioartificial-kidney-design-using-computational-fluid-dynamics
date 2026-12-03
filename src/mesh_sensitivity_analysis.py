@@ -9,6 +9,11 @@ Original file is located at
 
 import pandas as pd
 import numpy as np
+from postprocess_utils import maybe_show, data_dir as get_data_dir, figures_dir
+
+DATA = get_data_dir("mesh_sensitivity_analysis")
+OUT = figures_dir("mesh_sensitivity_analysis")
+
 import matplotlib.pyplot as plt
 import re
 from matplotlib.ticker import FormatStrFormatter
@@ -22,29 +27,29 @@ threshold = 0.02  # ±2% in fractional form
 # ----------------------------
 # Blood-to-membrane flux
 # ----------------------------
-bm_files = [f"MSA_hor_{i}_bm.txt" for i in range(1, 8)]
-bm_reference_file = "MSA_reference_bm.txt"
+bm_files = [str(DATA / f"MSA_hor_{i}_bm.txt") for i in range(1, 8)]
+bm_reference_file = str(DATA / "MSA_reference_bm.txt")
 bm_times_to_keep = [0.5, 1, 1.5, 2.5, 6, 10]
 
 # ----------------------------
 # Membrane-to-cell flux
 # ----------------------------
-mc_files = [f"MSA_hor_{i}_mc.txt" for i in range(1, 8)]
-mc_reference_file = "MSA_reference_mc.txt"
+mc_files = [str(DATA / f"MSA_hor_{i}_mc.txt") for i in range(1, 8)]
+mc_reference_file = str(DATA / "MSA_reference_mc.txt")
 mc_times_to_keep = [0.5, 1, 1.5, 2.5, 6, 10]
 
 # ----------------------------
 # Cell-to-dialysate flux
 # ----------------------------
-cd_files = [f"MSA_hor_{i}_cd.txt" for i in range(1, 8)]
-cd_reference_file = "MSA_reference_cd.txt"
+cd_files = [str(DATA / f"MSA_hor_{i}_cd.txt") for i in range(1, 8)]
+cd_reference_file = str(DATA / "MSA_reference_cd.txt")
 cd_times_to_keep = [0.5, 1, 1.5, 2.5, 6, 10]
 
 # ----------------------------
 # Probe points
 # ----------------------------
-is_files = [f"MSA_hor_{i}_is.txt" for i in range(1, 8)]
-is_reference_file = "MSA_reference_is.txt"
+is_files = [str(DATA / f"MSA_hor_{i}_is.txt") for i in range(1, 8)]
+is_reference_file = str(DATA / "MSA_reference_is.txt")
 is_times_to_keep = [0.5, 1, 1.5, 2.5, 6, 10]
 is_time_col = "Time (min)"
 
@@ -230,7 +235,7 @@ def plot_flux_group(files, reference_file, times_to_keep, title):
     plt.grid(True, linestyle="--", alpha=0.6)
     plt.legend()
     plt.tight_layout()
-    plt.show()
+    maybe_show()
 
     # Optional debug print
     print("\n============================================================")
@@ -332,7 +337,7 @@ def plot_probe_group(files, reference_file, times_to_keep, time_col):
         formatter.set_powerlimits((-2, 2))  # force scientific notation
 
         ax.yaxis.set_major_formatter(formatter)
-        plt.show()
+        maybe_show()
 
 
 # ==================================================

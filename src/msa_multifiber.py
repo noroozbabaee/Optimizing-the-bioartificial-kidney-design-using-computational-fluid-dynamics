@@ -9,17 +9,22 @@ Original file is located at
 
 import pandas as pd
 import numpy as np
+from postprocess_utils import maybe_show, data_dir as get_data_dir, figures_dir
+
+DATA = get_data_dir("msa_multifiber")
+OUT = figures_dir("msa_multifiber")
+
 import matplotlib.pyplot as plt
 import re
 from matplotlib.ticker import ScalarFormatter
 
 threshold = 0.02
 
-io_files = [f"msa_multifibre_IO_{i}.txt" for i in range(1, 8)]
-io_reference_file = "msa_multifibre_IO_8.txt"
+io_files = [str(DATA / f"msa_multifibre_IO_{i}.txt") for i in range(1, 8)]
+io_reference_file = str(DATA / "msa_multifibre_IO_8.txt")
 
-oi_files = [f"msa_multifibre_OI_{i}.txt" for i in range(1, 8)]
-oi_reference_file = "msa_multifibre_OI_8.txt"
+oi_files = [str(DATA / f"msa_multifibre_OI_{i}.txt") for i in range(1, 8)]
+oi_reference_file = str(DATA / "msa_multifibre_OI_8.txt")
 
 times_to_keep = [20,60,100,140,180,220]
 time_col = "Time (min)"
@@ -177,7 +182,7 @@ def plot_group(files, reference_file, times_to_keep, time_col, x_labels, group_n
         formatter.set_powerlimits((-2, 2))
         ax.yaxis.set_major_formatter(formatter)
 
-        plt.show()
+        maybe_show()
 
 
 plot_group(

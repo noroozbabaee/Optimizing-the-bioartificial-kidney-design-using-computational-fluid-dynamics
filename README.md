@@ -343,6 +343,15 @@ The figures included in this repository were generated from data exported from C
 
 All Python scripts are located in the src folder. The required input data files can be found in the data folder, organized under the corresponding Python script name. Each subfolder contains the .txt files needed to run the associated Python code and reproduce the figures.
 
+Scripts resolve data paths from the repository root (via `src/postprocess_utils.py`), so you can run them from the repo root, for example:
+
+```bash
+pip install -r requirements.txt
+python src/clearance_analysis.py
+```
+
+Generated figures are written under `figures/<analysis_name>/`. Set `BAK_NO_SHOW=1` to skip interactive window display (useful for headless/CI runs).
+
 A PDF version of the complete master thesis is included in this repository and can be found at:
 `thesis/masterproef-Floriene_Holvoet.pdf`
 
@@ -375,8 +384,9 @@ https://ugentbe-my.sharepoint.com/:u:/r/personal/floriene_holvoet_ugent_be/Docum
 | `Figure 9.19` | Sensitivity of clearance to dialysate flow rate | `src/parameter_sensitivity.py` |
 | `Figure 9.20` | Split cell-layer model: clearance sensitivity to apical `Km` | `src/split_cell_layer_analysis.py` |
 | `Figure 9.21` | Split cell-layer model: cell-to-dialysate transport sensitivity to apical `Km` | `src/split_cell_layer_analysis.py` |
-| `Figure 9.22` | Michaelis-Menten contribution ratio for `Vmax = 10^6` | `src/MM_transport_contribution.py` |
-| `Figure 9.23` | Michaelis-Menten contribution ratio for `Vmax = 10^9` | `src/MM_transport_contribution.py` |
+| `Figure 9.22` | Michaelis-Menten contribution ratio for `Vmax = 10^6` | `src/mm_transport_contribution.py` |
+| `Figure 9.23` | Michaelis-Menten contribution ratio for `Vmax = 10^9` | `src/mm_transport_contribution.py` |
+| `Figure 8.6 (multifiber MSA)` | Multifiber mesh sensitivity probes | `src/msa_multifiber.py` |
 | `Figure 9.25` | Total multifiber clearance under countercurrent conditions | `src/multifiber_clearance.py` |
 | `Figure 9.26` | Individual fiber clearance in multifiber configurations | `src/multifiber_clearance.py` |
 | Surface OAT1 | 1D radial diagnostic (IO only) | `src/oat1_surface_flux_model.py` |

@@ -9,6 +9,14 @@ Original file is located at
 
 import os
 import numpy as np
+from postprocess_utils import (
+    trapezoid, maybe_show, data_dir as get_data_dir, figures_dir,
+    cumulative_trapezoid, AREA_MM2_BY_CONFIG,
+)
+
+DATA = get_data_dir("clearance_analysis")
+
+
 import matplotlib.pyplot as plt
 
 # ============================================================
@@ -34,16 +42,15 @@ area_m2_by_config = {
 T_min = 240
 mps_to_uL_min_cm2 = 6e6
 
-OUTPUT_DIR = "baseline_running_average_clearance_only"
-os.makedirs(OUTPUT_DIR, exist_ok=True)
+OUTPUT_DIR = str(figures_dir("clearance_analysis", "baseline_running_average_clearance_only"))
 
 # ============================================================
 # 2) FILE PATHS
 # ============================================================
 
-file_flux_IO_baseline = "totalnormalflux_IO_baseline_bm.txt"
-file_flux_OI_baseline = "totalnormalflux_OI_baseline_bm.txt"
-file_flux_OIadjusted_baseline = "totalnormalflux_OIadjusted_baseline_bm.txt"
+file_flux_IO_baseline = str(DATA / "totalnormalflux_IO_baseline_bm.txt")
+file_flux_OI_baseline = str(DATA / "totalnormalflux_OI_baseline_bm.txt")
+file_flux_OIadjusted_baseline = str(DATA / "totalnormalflux_OIadjusted_baseline_bm.txt")
 
 # ============================================================
 # 3) HELPER FUNCTIONS
@@ -108,7 +115,7 @@ def save_current_figure(filename):
         dpi=300
     )
 
-    plt.show()
+    maybe_show()
 
 # ============================================================
 # 4) LOAD FLUX DATA
@@ -272,17 +279,16 @@ T_min = 240
 # therefore 1 mm/min = 100 uL/(min*cm^2)
 mm_per_min_to_uL_min_cm2 = 100
 
-OUTPUT_DIR = "baseline_refoyo_definition_from_mm_plots"
-os.makedirs(OUTPUT_DIR, exist_ok=True)
+OUTPUT_DIR = str(figures_dir("clearance_analysis", "baseline_refoyo_definition_from_mm_plots"))
 
 # ============================================================
 # 2) FILE PATHS
 # ============================================================
 
 files = {
-    "Inside-out": "Refoyodefinition_baselineinsideout_[mm].txt",
-    "Outside-in": "refoyodefinition_OI_baseline_[mm].txt",
-    "Adjusted outside-in": "refoyodefinition_adjustedOI_baseline_[mm].txt",
+    "Inside-out": str(DATA / "Refoyodefinition_baselineinsideout_[mm].txt"),
+    "Outside-in": str(DATA / "refoyodefinition_OI_baseline_[mm].txt"),
+    "Adjusted outside-in": str(DATA / "refoyodefinition_adjustedOI_baseline_[mm].txt"),
 }
 
 colors = {
@@ -326,7 +332,7 @@ def compute_refoyo_clearance_from_mm(time_min, refoyo_mm):
 def save_current_figure(filename):
     plt.tight_layout()
     plt.savefig(os.path.join(OUTPUT_DIR, filename), dpi=300)
-    plt.show()
+    maybe_show()
 
 # ============================================================
 # 4) LOAD AND COMPUTE CLEARANCE
@@ -440,16 +446,15 @@ area_m2_by_config = {
 T_min = 240
 mps_to_uL_min_cm2 = 6e6
 
-OUTPUT_DIR = "countercurrent_running_average_clearance_plot"
-os.makedirs(OUTPUT_DIR, exist_ok=True)
+OUTPUT_DIR = str(figures_dir("clearance_analysis", "countercurrent_running_average_clearance_plot"))
 
 # ============================================================
 # 2) FILE PATHS (COUNTERCURRENT ONLY)
 # ============================================================
 
-file_flux_IO_counter = "totalnormalflux_IO_countercurrent_bm.txt"
-file_flux_OI_counter = "totalnormalflux_OI_countercurrent_bm.txt"
-file_flux_OIadj_counter = "totalnormalflux_OIadjusted_countercurrent_bm.txt"
+file_flux_IO_counter = str(DATA / "totalnormalflux_IO_countercurrent_bm.txt")
+file_flux_OI_counter = str(DATA / "totalnormalflux_OI_countercurrent_bm.txt")
+file_flux_OIadj_counter = str(DATA / "totalnormalflux_OIadjusted_countercurrent_bm.txt")
 
 # ============================================================
 # 3) HELPER FUNCTIONS
@@ -507,7 +512,7 @@ def compute_running_average_clearance(time_min, flux_mol_s, config_name):
 def save_current_figure(filename):
     plt.tight_layout()
     plt.savefig(os.path.join(OUTPUT_DIR, filename), dpi=300)
-    plt.show()
+    maybe_show()
 
 # ============================================================
 # 4) LOAD DATA
@@ -674,8 +679,7 @@ area_m2_by_config = {
 
 mps_to_uL_min_cm2 = 6e6
 
-OUTPUT_DIR = "model_derived_clearance_flow_comparison_plots"
-os.makedirs(OUTPUT_DIR, exist_ok=True)
+OUTPUT_DIR = str(figures_dir("clearance_analysis", "model_derived_clearance_flow_comparison_plots"))
 
 # ============================================================
 # 2) FILE PATHS
@@ -685,19 +689,19 @@ flow_cases = ["Baseline", "Countercurrent", "Cocurrent"]
 
 config_files = {
     "Inside-out": {
-        "Baseline": "totalnormalflux_IO_baseline_bm.txt",
-        "Countercurrent": "totalnormalflux_IO_countercurrent_bm.txt",
-        "Cocurrent": "totalnormalflux_IO_cocurrent_bm.txt",
+        "Baseline": str(DATA / "totalnormalflux_IO_baseline_bm.txt"),
+        "Countercurrent": str(DATA / "totalnormalflux_IO_countercurrent_bm.txt"),
+        "Cocurrent": str(DATA / "totalnormalflux_IO_cocurrent_bm.txt"),
     },
     "Outside-in": {
-        "Baseline": "totalnormalflux_OI_baseline_bm.txt",
-        "Countercurrent": "totalnormalflux_OI_countercurrent_bm.txt",
-        "Cocurrent": "totalnormalflux_OI_cocurrent_bm.txt",
+        "Baseline": str(DATA / "totalnormalflux_OI_baseline_bm.txt"),
+        "Countercurrent": str(DATA / "totalnormalflux_OI_countercurrent_bm.txt"),
+        "Cocurrent": str(DATA / "totalnormalflux_OI_cocurrent_bm.txt"),
     },
     "Adjusted outside-in": {
-        "Baseline": "totalnormalflux_OIadjusted_baseline_bm.txt",
-        "Countercurrent": "totalnormalflux_OIadjusted_countercurrent_bm.txt",
-        "Cocurrent": "totalnormalflux_OIadjusted_cocurrent_bm.txt",
+        "Baseline": str(DATA / "totalnormalflux_OIadjusted_baseline_bm.txt"),
+        "Countercurrent": str(DATA / "totalnormalflux_OIadjusted_countercurrent_bm.txt"),
+        "Cocurrent": str(DATA / "totalnormalflux_OIadjusted_cocurrent_bm.txt"),
     },
 }
 
@@ -730,7 +734,7 @@ def compute_model_derived_clearance(filepath, config_name):
     time_min, flux_mol_s = load_flux_file_auto_time(filepath)
 
     time_sec = time_min * 60.0
-    total_mol = np.trapz(flux_mol_s, time_sec)
+    total_mol = trapezoid(flux_mol_s, x=time_sec)
 
     # Use configuration-specific area
     A_m2 = area_m2_by_config[config_name]
@@ -744,7 +748,7 @@ def compute_model_derived_clearance(filepath, config_name):
 def save_current_figure(filename):
     plt.tight_layout()
     plt.savefig(os.path.join(OUTPUT_DIR, filename), dpi=300)
-    plt.show()
+    maybe_show()
 
 
 def add_bar_labels(bars, values):
@@ -913,8 +917,7 @@ C_in = 0.1
 # m^3/s -> uL/min
 m3s_to_uL_min = 60 * 1e9
 
-OUTPUT_DIR = "model_derived_clearance_flow_comparison_plots_no_area_normalization"
-os.makedirs(OUTPUT_DIR, exist_ok=True)
+OUTPUT_DIR = str(figures_dir("clearance_analysis", "model_derived_clearance_flow_comparison_plots_no_area_normalization"))
 
 # ============================================================
 # 2) FILE PATHS
@@ -924,19 +927,19 @@ flow_cases = ["Baseline", "Countercurrent", "Cocurrent"]
 
 config_files = {
     "Inside-out": {
-        "Baseline": "totalnormalflux_IO_baseline_bm.txt",
-        "Countercurrent": "totalnormalflux_IO_countercurrent_bm.txt",
-        "Cocurrent": "totalnormalflux_IO_cocurrent_bm.txt",
+        "Baseline": str(DATA / "totalnormalflux_IO_baseline_bm.txt"),
+        "Countercurrent": str(DATA / "totalnormalflux_IO_countercurrent_bm.txt"),
+        "Cocurrent": str(DATA / "totalnormalflux_IO_cocurrent_bm.txt"),
     },
     "Outside-in": {
-        "Baseline": "totalnormalflux_OI_baseline_bm.txt",
-        "Countercurrent": "totalnormalflux_OI_countercurrent_bm.txt",
-        "Cocurrent": "totalnormalflux_OI_cocurrent_bm.txt",
+        "Baseline": str(DATA / "totalnormalflux_OI_baseline_bm.txt"),
+        "Countercurrent": str(DATA / "totalnormalflux_OI_countercurrent_bm.txt"),
+        "Cocurrent": str(DATA / "totalnormalflux_OI_cocurrent_bm.txt"),
     },
     "Adjusted outside-in": {
-        "Baseline": "totalnormalflux_OIadjusted_baseline_bm.txt",
-        "Countercurrent": "totalnormalflux_OIadjusted_countercurrent_bm.txt",
-        "Cocurrent": "totalnormalflux_OIadjusted_cocurrent_bm.txt",
+        "Baseline": str(DATA / "totalnormalflux_OIadjusted_baseline_bm.txt"),
+        "Countercurrent": str(DATA / "totalnormalflux_OIadjusted_countercurrent_bm.txt"),
+        "Cocurrent": str(DATA / "totalnormalflux_OIadjusted_cocurrent_bm.txt"),
     },
 }
 
@@ -968,7 +971,7 @@ def compute_model_derived_clearance_no_area(filepath):
     time_min, flux_mol_s = load_flux_file_auto_time(filepath)
 
     time_sec = time_min * 60.0
-    total_mol = np.trapz(flux_mol_s, time_sec)
+    total_mol = trapezoid(flux_mol_s, x=time_sec)
 
     # No membrane area normalization
     # Average volumetric clearance:
@@ -983,7 +986,7 @@ def compute_model_derived_clearance_no_area(filepath):
 def save_current_figure(filename):
     plt.tight_layout()
     plt.savefig(os.path.join(OUTPUT_DIR, filename), dpi=300)
-    plt.show()
+    maybe_show()
 
 
 def add_bar_labels(bars, values):
