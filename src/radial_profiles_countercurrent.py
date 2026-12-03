@@ -9,6 +9,11 @@ Original file is located at
 
 import pandas as pd
 import numpy as np
+from postprocess_utils import maybe_show, data_dir as get_data_dir, figures_dir
+
+DATA = get_data_dir("radial_profiles_countercurrent")
+OUT = figures_dir("radial_profiles_countercurrent")
+
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
@@ -18,11 +23,11 @@ from matplotlib.patches import Patch
 # ============================================================
 
 files = {
-    "z = 0.5 mm":  "radialconcentrationprofile_IO_countercurrent_0.5mm.txt",
-    "z = 5 mm":    "radialconcentrationprofile_IO_countercurrent_5mm.txt",
-    "z = 10 mm":   "radialconcentrationprofile_IO_countercurrent_10mm.txt",
-    "z = 15 mm":   "radialconcentrationprofile_IO_countercurrent_15mm.txt",
-    "z = 19.5 mm": "radialconcentrationprofile_IO_countercurrent_19.5mm.txt",
+    "z = 0.5 mm":  str(DATA / "radialconcentrationprofile_IO_countercurrent_0.5mm.txt"),
+    "z = 5 mm":    str(DATA / "radialconcentrationprofile_IO_countercurrent_5mm.txt"),
+    "z = 10 mm":   str(DATA / "radialconcentrationprofile_IO_countercurrent_10mm.txt"),
+    "z = 15 mm":   str(DATA / "radialconcentrationprofile_IO_countercurrent_15mm.txt"),
+    "z = 19.5 mm": str(DATA / "radialconcentrationprofile_IO_countercurrent_19.5mm.txt"),
 }
 
 # ============================================================
@@ -98,15 +103,15 @@ for z_label, file in files.items():
     # 0 min
     c_t0 = df[2].to_numpy()
 
-    # 5 minutes
-    c_t5 = df[3].to_numpy()
+    # 1 minute (COMSOL export: @ t=1 — not t=5)
+    c_t1 = df[3].to_numpy()
 
     datasets[z_label] = {
         "R": R,
         "c_t0": c_t0,
-        "c_t5": c_t5,
+        "c_t1": c_t1,
         "c0_at_target": concentration_at_r(R, c_t0, r_target),
-        "c5_at_target": concentration_at_r(R, c_t5, r_target),
+        "c1_at_target": concentration_at_r(R, c_t1, r_target),
     }
 
 
@@ -121,7 +126,7 @@ z_handles = [
 
 time_handles = [
     Line2D([0], [0], color="black", lw=4, linestyle="--", label="0 min"),
-    Line2D([0], [0], color="black", lw=4, linestyle="-",  label="t = 5 minutes"),
+    Line2D([0], [0], color="black", lw=4, linestyle="-",  label="t = 1 minute"),
 ]
 
 domain_handles = [
@@ -149,7 +154,7 @@ for z_label, data in datasets.items():
     color = Z_COLORS[z_label]
 
     ax1.plot(data["R"], data["c_t0"], lw=3.5, color=color, linestyle="--")
-    ax1.plot(data["R"], data["c_t5"], lw=3.5, color=color, linestyle="-")
+    ax1.plot(data["R"], data["c_t1"], lw=3.5, color=color, linestyle="-")
 
 for x in [0.15, 0.25, 0.27]:
     ax1.axvline(x, color="gray", linestyle="--", linewidth=1.5)
@@ -201,7 +206,7 @@ legend2 = ax1.legend(
 ax1.add_artist(legend2)
 
 plt.tight_layout()
-plt.show()
+maybe_show()
 
 
 # ============================================================
@@ -222,18 +227,18 @@ for z_label, data in datasets.items():
 
     R = data["R"]
     c_t0 = data["c_t0"]
-    c_t5 = data["c_t5"]
+    c_t1 = data["c_t1"]
 
     ax2.plot(R, c_t0, lw=3.5, color=color, linestyle="--")
-    ax2.plot(R, c_t5, lw=3.5, color=color, linestyle="-")
+    ax2.plot(R, c_t1, lw=3.5, color=color, linestyle="-")
 
     ax2.plot(r_target, data["c0_at_target"], marker="o", ms=7, color=color)
-    ax2.plot(r_target, data["c5_at_target"], marker="s", ms=7, color=color)
+    ax2.plot(r_target, data["c1_at_target"], marker="s", ms=7, color=color)
 
     mask = (R >= zoom_xmin) & (R <= zoom_xmax)
 
     zoom_y.extend(c_t0[mask])
-    zoom_y.extend(c_t5[mask])
+    zoom_y.extend(c_t1[mask])
 
 for x in [0.25, 0.27]:
     ax2.axvline(x, color="gray", linestyle="--", linewidth=1.5)
@@ -282,7 +287,7 @@ ax2.add_artist(legend_zoom_1)
 # BIG LEGEND 2: line meaning
 zoom_time_handles = [
     Line2D([0], [0], color="black", lw=4, linestyle="--", label="0 min"),
-    Line2D([0], [0], color="black", lw=4, linestyle="-", label="t = 5 minutes"),
+    Line2D([0], [0], color="black", lw=4, linestyle="-", label="t = 1 minute"),
 ]
 
 legend_zoom_2 = ax2.legend(
@@ -297,7 +302,7 @@ legend_zoom_2 = ax2.legend(
 ax2.add_artist(legend_zoom_2)
 
 plt.tight_layout()
-plt.show()
+maybe_show()
 
 
 # ============================================================
@@ -306,7 +311,7 @@ plt.show()
 
 print(f"\nConcentration values at r = {r_target:.2f} mm")
 print("-" * 68)
-print(f"{'Axial position':<14} {'0 min':>16} {'5 minutes':>22}")
+print(f"{'Axial position':<14} {'0 min':>16} {'1 minute':>22}")
 print("-" * 68)
 
 for z_label, data in datasets.items():
@@ -314,7 +319,7 @@ for z_label, data in datasets.items():
     print(
         f"{z_label:<14}"
         f"{data['c0_at_target']:>16.6f}"
-        f"{data['c5_at_target']:>22.6f}"
+        f"{data['c1_at_target']:>22.6f}"
     )
 
 
@@ -335,9 +340,9 @@ for z_label in ["z = 0.5 mm", "z = 19.5 mm"]:
     R = data["R"]
 
     # This uses df[3].
-    # In this plotting script, df[3] is labeled as 5 minutes.
-    # If df[3] is actually 1 minute in your COMSOL file, then this is correct.
-    c_t1 = data["c_t5"]
+    # In this plotting script, df[3] is labeled as 1 minute.
+    # COMSOL export column df[3] is @ t=1 (1 minute).
+    c_t1 = data["c_t1"]
 
     c_r0 = concentration_at_r(R, c_t1, 0.00)
     c_r025 = concentration_at_r(R, c_t1, 0.25)
@@ -362,7 +367,7 @@ from matplotlib.patches import Patch
 # FOLDER WITH YOUR FILES
 # ============================================================
 
-DATA_FOLDER = Path(".")
+DATA_FOLDER = DATA  # repo-root-aware data/radial_profiles_countercurrent
 
 # ============================================================
 # DOMAIN DEFINITIONS
@@ -405,11 +410,17 @@ def read_comsol_txt(filepath):
             if line.startswith("%"):
                 candidate = line.strip("%").strip()
 
-                if candidate.startswith("r") and "@ t=" in candidate:
+                # COMSOL exports use "R" or "r" as the first column name
+                if candidate.lower().startswith("r") and "@ t=" in candidate:
                     header_line = candidate
                 continue
 
             data_lines.append(line.strip())
+
+    if header_line is None:
+        raise ValueError(
+            f"No COMSOL time-header line (e.g. 'R ... @ t=') found in {filepath}"
+        )
 
     columns = re.split(r"\s{2,}", header_line)
 
@@ -528,7 +539,7 @@ def plot_file(filepath):
     save_name = f"concentration_profile_z{z}.png"
     plt.savefig(save_name, dpi=300)
 
-    plt.show()
+    maybe_show()
 
 
 # ============================================================
@@ -568,9 +579,11 @@ def print_blood_to_membrane_difference(filepath):
 # RUN FOR ALL FILES
 # ============================================================
 
-files = sorted(DATA_FOLDER.glob(
-    "radialconcentrationdistribution_baselineoutsideincountercurrentflow_z=*.txt"
-))
+files = sorted(
+    DATA.glob(
+        "radialconcentrationdistribution_baselineoutsideincountercurrentflow_z=*.txt"
+    )
+)
 
 for file in files:
 
@@ -580,7 +593,7 @@ for file in files:
     if file.name.endswith("z=0.5mm.txt") or file.name.endswith("z=19.5mm.txt"):
         print_blood_to_membrane_difference(file)
 
-plt.show()
+maybe_show()
 
 import pandas as pd
 import numpy as np
@@ -593,11 +606,11 @@ from matplotlib.patches import Patch
 # ============================================================
 
 files = {
-    "z = 0.5 mm":  "radialconcentrationprofile_adjustedOI_countercurrent_0.5mm.txt",
-    "z = 5 mm":    "radialconcentrationprofile_adjustedOI_countercurrent_5mm.txt",
-    "z = 10 mm":   "radialconcentrationprofile_adjustedOI_countercurrent_10mm.txt",
-    "z = 15 mm":   "radialconcentrationprofile_adjustedOI_countercurrent_15mm.txt",
-    "z = 19.5 mm": "radialconcentrationprofile_adjustedOI_countercurrent_19.5mm.txt",
+    "z = 0.5 mm":  str(DATA / "radialconcentrationprofile_adjustedOI_countercurrent_0.5mm.txt"),
+    "z = 5 mm":    str(DATA / "radialconcentrationprofile_adjustedOI_countercurrent_5mm.txt"),
+    "z = 10 mm":   str(DATA / "radialconcentrationprofile_adjustedOI_countercurrent_10mm.txt"),
+    "z = 15 mm":   str(DATA / "radialconcentrationprofile_adjustedOI_countercurrent_15mm.txt"),
+    "z = 19.5 mm": str(DATA / "radialconcentrationprofile_adjustedOI_countercurrent_19.5mm.txt"),
 }
 
 # ============================================================
@@ -814,7 +827,7 @@ legend_time = ax1.legend(
 ax1.add_artist(legend_time)
 
 plt.tight_layout()
-plt.show()
+maybe_show()
 
 # ============================================================
 # FIGURE 2 — ZOOM
@@ -952,7 +965,7 @@ legend_zoom_2 = ax2.legend(
 ax2.add_artist(legend_zoom_2)
 
 plt.tight_layout()
-plt.show()
+maybe_show()
 
 # ============================================================
 # PRINT VALUES

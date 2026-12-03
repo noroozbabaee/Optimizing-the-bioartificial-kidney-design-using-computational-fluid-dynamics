@@ -8,10 +8,15 @@ Original file is located at
 """
 
 import pandas as pd
+from postprocess_utils import maybe_show, data_dir as get_data_dir, figures_dir
+
+DATA = get_data_dir("velocity_and_pressure_analysis")
+OUT = figures_dir("velocity_and_pressure_analysis")
+
 import matplotlib.pyplot as plt
 from matplotlib.ticker import FuncFormatter
 
-file_path = "velocity_baselineinsideout.txt"
+file_path = str(DATA / "velocity_baselineinsideout.txt")
 
 # Read COMSOL text file; lines beginning with % are comments
 df = pd.read_csv(
@@ -53,13 +58,13 @@ ax.yaxis.set_major_formatter(FuncFormatter(lambda y, pos: f"{y:g}"))
 ax.grid(True, color="#d9d9d9", linewidth=1, alpha=0.7)
 
 plt.tight_layout()
-plt.show()
+maybe_show()
 
 import pandas as pd
 import matplotlib.pyplot as plt
 from matplotlib.ticker import FuncFormatter
 
-file_path = "velocity_baselineoutsidein.txt"
+file_path = str(DATA / "velocity_baselineoutsidein.txt")
 
 # Read COMSOL text file
 df = pd.read_csv(
@@ -179,7 +184,7 @@ plt.savefig(
     bbox_inches="tight"
 )
 
-plt.show()
+maybe_show()
 
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -188,8 +193,8 @@ from matplotlib.ticker import FuncFormatter
 # =========================
 # SELECT FILE
 # =========================
-file_path = "pressure_baselineoutsidein.txt"
-# file_path = "pressure_baselineinsideout.txt"
+file_path = str(DATA / "pressure_baselineoutsidein.txt")
+# file_path = str(DATA / "pressure_baselineinsideout.txt")
 
 # =========================
 # READ COMSOL FILE
@@ -278,7 +283,7 @@ ax.yaxis.set_major_formatter(
 )
 
 plt.tight_layout()
-plt.show()
+maybe_show()
 
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -288,7 +293,7 @@ from matplotlib.ticker import FuncFormatter
 # SELECT FILE
 # =========================
 
-file_path = "pressure_baselineinsideout.txt"
+file_path = str(DATA / "pressure_baselineinsideout.txt")
 
 # =========================
 # READ COMSOL FILE
@@ -377,5 +382,5 @@ ax.yaxis.set_major_formatter(
 )
 
 plt.tight_layout()
-plt.show()
+maybe_show()
 

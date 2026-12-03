@@ -9,6 +9,15 @@ Original file is located at
 
 import os
 import numpy as np
+from postprocess_utils import (
+    trapezoid, maybe_show, data_dir as get_data_dir, figures_dir,
+    load_flux_file_auto_time as shared_load_flux_file_auto_time,
+    flux_at_time, um_to_mol_per_m3, AREA_MM2_BY_CONFIG,
+)
+
+DATA = get_data_dir("parameter_sensitivity")
+
+
 import matplotlib.pyplot as plt
 
 # ============================================================
@@ -30,8 +39,7 @@ area_m2_by_config = {
 
 mps_to_uL_min_cm2 = 6e6
 
-OUTPUT_DIR = "Vmax_sweep_model_derived_clearance_plots"
-os.makedirs(OUTPUT_DIR, exist_ok=True)
+OUTPUT_DIR = str(figures_dir("parameter_sensitivity", "Vmax_sweep_model_derived_clearance_plots"))
 
 # ============================================================
 # 2) FONT SETTINGS
@@ -56,34 +64,34 @@ reference_vmax = 1e6
 
 config_files = {
     "Inside-out": {
-        1e2: "IO_countercurrent_Vmax1e2.txt",
-        1e3: "IO_countercurrent_Vmax1e3.txt",
-        1e4: "IO_countercurrent_Vmax1e4.txt",
-        1e5: "IO_countercurrent_Vmax1e5.txt",
-        1e6: "IO_countercurrent_Vmax1e6.txt",
-        1e7: "IO_countercurrent_Vmax1e7.txt",
-        1e8: "IO_countercurrent_Vmax1e8.txt",
-        1e9: "totalnormalflux_IO_countercurrent_Vmax1e9_bm.txt",
+        1e2: str(DATA / "IO_countercurrent_Vmax1e2.txt"),
+        1e3: str(DATA / "IO_countercurrent_Vmax1e3.txt"),
+        1e4: str(DATA / "IO_countercurrent_Vmax1e4.txt"),
+        1e5: str(DATA / "IO_countercurrent_Vmax1e5.txt"),
+        1e6: str(DATA / "IO_countercurrent_Vmax1e6.txt"),
+        1e7: str(DATA / "IO_countercurrent_Vmax1e7.txt"),
+        1e8: str(DATA / "IO_countercurrent_Vmax1e8.txt"),
+        1e9: str(DATA / "totalnormalflux_IO_countercurrent_Vmax1e9_bm.txt"),
     },
     "Outside-in": {
-        1e2: "OI_countercurrent_Vmax1e2.txt",
-        1e3: "OI_countercurrent_Vmax1e3.txt",
-        1e4: "OI_countercurrent_Vmax1e4.txt",
-        1e5: "OI_countercurrent_Vmax1e5.txt",
-        1e6: "OI_countercurrent_Vmax1e6.txt",
-        1e7: "OI_countercurrent_Vmax1e7.txt",
-        1e8: "OI_countercurrent_Vmax1e8.txt",
-        1e9: "totalnormalflux_OI_countercurrent_Vmax1e9_bm.txt",
+        1e2: str(DATA / "OI_countercurrent_Vmax1e2.txt"),
+        1e3: str(DATA / "OI_countercurrent_Vmax1e3.txt"),
+        1e4: str(DATA / "OI_countercurrent_Vmax1e4.txt"),
+        1e5: str(DATA / "OI_countercurrent_Vmax1e5.txt"),
+        1e6: str(DATA / "OI_countercurrent_Vmax1e6.txt"),
+        1e7: str(DATA / "OI_countercurrent_Vmax1e7.txt"),
+        1e8: str(DATA / "OI_countercurrent_Vmax1e8.txt"),
+        1e9: str(DATA / "totalnormalflux_OI_countercurrent_Vmax1e9_bm.txt"),
     },
     "Adjusted outside-in": {
-        1e2: "adjustedOI_countercurrent_Vmax1e2.txt",
-        1e3: "adjustedOI_countercurrent_Vmax1e3.txt",
-        1e4: "adjusted_OI_countercurrent_Vmax1e4.txt",
-        1e5: "adjusted_OI_countercurrent_Vmax1e5.txt",
-        1e6: "adjusted_OI_countercurrent_Vmax1e6.txt",
-        1e7: "adjusted_OI_countercurrent_Vmax1e7.txt",
-        1e8: "adjusted_OI_countercurrent_Vmax1e8.txt",
-        1e9: "totalnormalflux_adjustedOI_countercurrent_Vmax1e9_bm.txt",
+        1e2: str(DATA / "adjustedOI_countercurrent_Vmax1e2.txt"),
+        1e3: str(DATA / "adjustedOI_countercurrent_Vmax1e3.txt"),
+        1e4: str(DATA / "adjusted_OI_countercurrent_Vmax1e4.txt"),
+        1e5: str(DATA / "adjusted_OI_countercurrent_Vmax1e5.txt"),
+        1e6: str(DATA / "adjusted_OI_countercurrent_Vmax1e6.txt"),
+        1e7: str(DATA / "adjusted_OI_countercurrent_Vmax1e7.txt"),
+        1e8: str(DATA / "adjusted_OI_countercurrent_Vmax1e8.txt"),
+        1e9: str(DATA / "totalnormalflux_adjustedOI_countercurrent_Vmax1e9_bm.txt"),
     },
 }
 
@@ -115,7 +123,7 @@ def compute_model_derived_clearance(filepath, config_name):
     time_min, flux_mol_s = load_flux_file_auto_time(filepath)
 
     time_sec = time_min * 60.0
-    total_mol = np.trapz(flux_mol_s, time_sec)
+    total_mol = trapezoid(flux_mol_s, x=time_sec)
 
     A_m2 = area_m2_by_config[config_name]
 
@@ -144,7 +152,7 @@ def save_current_figure(filename):
         bbox_inches="tight"
     )
 
-    plt.show()
+    maybe_show()
 
 
 def add_horizontal_bar_labels(
@@ -397,8 +405,7 @@ save_current_figure(
     "model_derived_clearance_Vmax1e2_to_1e9.png"
 )
 
-OUTPUT_DIR = "total_normal_flux_all_configs_plots"
-os.makedirs(OUTPUT_DIR, exist_ok=True)
+OUTPUT_DIR = str(figures_dir("parameter_sensitivity", "total_normal_flux_all_configs_plots"))
 
 vmax_values = [1e2, 1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9]
 reference_vmax = 1e6
@@ -423,36 +430,36 @@ plt.rcParams.update({
 
 config_files = {
     "Inside-out": {
-        1e2: "totalnormalflux_IO_countercurrent_cd_Vmax1e2.txt",
-        1e3: "totalnormalflux_IO_countercurrent_cd_Vmax1e3.txt",
-        1e4: "totalnormalflux_IO_countercurrent_cd_Vmax1e4.txt",
-        1e5: "totalnormalflux_IO_countercurrent_cd_Vmax1e5.txt",
-        1e6: "totalnormalflux_IO_countercurrent_cd_Vmax1e6.txt",
-        1e7: "totalnormalflux_IO_countercurrent_cd_Vmax1e7.txt",
-        1e8: "totalnormalflux_IO_countercurrent_cd_Vmax1e8.txt",
-        1e9: "totalnormalflux_IO_countercurrent_Vmax1e9_cd.txt",
+        1e2: str(DATA / "totalnormalflux_IO_countercurrent_cd_Vmax1e2.txt"),
+        1e3: str(DATA / "totalnormalflux_IO_countercurrent_cd_Vmax1e3.txt"),
+        1e4: str(DATA / "totalnormalflux_IO_countercurrent_cd_Vmax1e4.txt"),
+        1e5: str(DATA / "totalnormalflux_IO_countercurrent_cd_Vmax1e5.txt"),
+        1e6: str(DATA / "totalnormalflux_IO_countercurrent_cd_Vmax1e6.txt"),
+        1e7: str(DATA / "totalnormalflux_IO_countercurrent_cd_Vmax1e7.txt"),
+        1e8: str(DATA / "totalnormalflux_IO_countercurrent_cd_Vmax1e8.txt"),
+        1e9: str(DATA / "totalnormalflux_IO_countercurrent_Vmax1e9_cd.txt"),
     },
 
     "Outside-in": {
-        1e2: "totalnormalflux_OI_countercurrent_cd_Vmax1e2.txt",
-        1e3: "totalnormalflux_OI_countercurrent_cd_Vmax1e3.txt",
-        1e4: "totalnormalflux_OI_countercurrent_cd_Vmax1e4.txt",
-        1e5: "totalnormalflux_OI_countercurrent_cd_Vmax1e5.txt",
-        1e6: "totalnormalflux_OI_countercurrent_cd_Vmax1e6.txt",
-        1e7: "totalnormalflux_OI_countercurrent_cd_Vmax1e7.txt",
-        1e8: "totalnormalflux_OI_countercurrent_cd_Vmax1e8.txt",
-        1e9: "totalnormalflux_OI_countercurrent_Vmax1e9_cd.txt",
+        1e2: str(DATA / "totalnormalflux_OI_countercurrent_cd_Vmax1e2.txt"),
+        1e3: str(DATA / "totalnormalflux_OI_countercurrent_cd_Vmax1e3.txt"),
+        1e4: str(DATA / "totalnormalflux_OI_countercurrent_cd_Vmax1e4.txt"),
+        1e5: str(DATA / "totalnormalflux_OI_countercurrent_cd_Vmax1e5.txt"),
+        1e6: str(DATA / "totalnormalflux_OI_countercurrent_cd_Vmax1e6.txt"),
+        1e7: str(DATA / "totalnormalflux_OI_countercurrent_cd_Vmax1e7.txt"),
+        1e8: str(DATA / "totalnormalflux_OI_countercurrent_cd_Vmax1e8.txt"),
+        1e9: str(DATA / "totalnormalflux_OI_countercurrent_Vmax1e9_cd.txt"),
     },
 
     "Adjusted outside-in": {
-        1e2: "totalnormalflux_adjustedOI_countercurrent_cd_Vmax1e2.txt",
-        1e3: "totalnormalflux_adjustedOI_countercurrent_cd_Vmax1e3.txt",
-        1e4: "totalnormalflux_adjustedOI_countercurrent_cd_Vmax1e4.txt",
-        1e5: "totalnormalflux_adjustedOI_countercurrent_cd_Vmax1e5.txt",
-        1e6: "totalnormalflux_adjustedOI_countercurrent_cd_Vmax1e6.txt",
-        1e7: "totalnormalflux_adjustedOI_countercurrent_cd_Vmax1e7.txt",
-        1e8: "totalnormalflux_adjustedOI_countercurrent_cd_Vmax1e8.txt",
-        1e9: "totalnormalflux_adjustedOI_countercurrent_Vmax1e9_cd.txt",
+        1e2: str(DATA / "totalnormalflux_adjustedOI_countercurrent_cd_Vmax1e2.txt"),
+        1e3: str(DATA / "totalnormalflux_adjustedOI_countercurrent_cd_Vmax1e3.txt"),
+        1e4: str(DATA / "totalnormalflux_adjustedOI_countercurrent_cd_Vmax1e4.txt"),
+        1e5: str(DATA / "totalnormalflux_adjustedOI_countercurrent_cd_Vmax1e5.txt"),
+        1e6: str(DATA / "totalnormalflux_adjustedOI_countercurrent_cd_Vmax1e6.txt"),
+        1e7: str(DATA / "totalnormalflux_adjustedOI_countercurrent_cd_Vmax1e7.txt"),
+        1e8: str(DATA / "totalnormalflux_adjustedOI_countercurrent_cd_Vmax1e8.txt"),
+        1e9: str(DATA / "totalnormalflux_adjustedOI_countercurrent_Vmax1e9_cd.txt"),
     },
 }
 
@@ -471,20 +478,18 @@ colors = {
 # ============================================================
 
 def load_flux_file(filepath):
-
-    data = np.loadtxt(filepath, comments="%")
-
-    time_min = data[:, 0]
-    total_normal_flux_mol_s = data[:, 1]
-
-    return time_min, total_normal_flux_mol_s
+    # Auto-detect seconds vs minutes (same rule as load_flux_file_auto_time)
+    return shared_load_flux_file_auto_time(filepath)
 
 
 def get_flux_at_240min(filepath, config_name):
 
     time_min, flux_mol_s = load_flux_file(filepath)
 
-    flux_value = flux_mol_s[-1]
+    # Prefer the sample nearest 240 min (do not silently trust last row)
+    flux_value, _t_used = flux_at_time(
+        time_min, flux_mol_s, target_min=240.0, tol=1.0
+    )
 
     if config_name in ["Outside-in", "Adjusted outside-in"]:
         flux_value = -flux_value
@@ -518,7 +523,7 @@ def save_current_figure(filename):
         bbox_inches="tight",
     )
 
-    plt.show()
+    maybe_show()
 
 
 def add_bar_labels(
@@ -792,7 +797,7 @@ from matplotlib.patches import Patch
 # FILE
 # ============================================================
 
-file = "radialconcentrationdistribution_IO_countercurrent_Vmax_parasweep.txt"
+file = str(DATA / "radialconcentrationdistribution_IO_countercurrent_Vmax_parasweep.txt")
 
 # ============================================================
 # Vmax + time labels
@@ -1104,7 +1109,7 @@ ax.annotate(
 # SHOW FIGURE
 # ============================================================
 
-plt.show()
+maybe_show()
 
 
 
@@ -1136,7 +1141,7 @@ for d in datasets:
         R_m = R_int * 1e-3
 
         # Integrate using SI units
-        area = trapezoid(C_int, R_m)
+        area = trapezoid(C_int, x=R_m)
 
         results.append({
             "Vmax": d["Vmax"],
@@ -1176,8 +1181,7 @@ area_m2_by_config = {
 
 mps_to_uL_min_cm2 = 6e6
 
-OUTPUT_DIR = "Cis_sweep_model_derived_clearance_plots"
-os.makedirs(OUTPUT_DIR, exist_ok=True)
+OUTPUT_DIR = str(figures_dir("parameter_sensitivity", "Cis_sweep_model_derived_clearance_plots"))
 
 # ============================================================
 # 2) FONT SETTINGS
@@ -1202,25 +1206,25 @@ reference_cis = 100
 
 config_files = {
     "Inside-out": {
-        50: "IO_countercurrent_Cis50.txt",
-        75: "IO_countercurrent_Cis75.txt",
-        100: "IO_countercurrent_Cis100.txt",
-        125: "IO_countercurrent_Cis125.txt",
-        150: "IO_countercurrent_Cis150.txt",
+        50: str(DATA / "IO_countercurrent_Cis50.txt"),
+        75: str(DATA / "IO_countercurrent_Cis75.txt"),
+        100: str(DATA / "IO_countercurrent_Cis100.txt"),
+        125: str(DATA / "IO_countercurrent_Cis125.txt"),
+        150: str(DATA / "IO_countercurrent_Cis150.txt"),
     },
     "Outside-in": {
-        50: "OI_countercurrent_Cis50.txt",
-        75: "OI_countercurrent_Cis75.txt",
-        100: "OI_countercurrent_Cis100.txt",
-        125: "OI_countercurrent_Cis125.txt",
-        150: "OI_countercurrent_Cis150.txt",
+        50: str(DATA / "OI_countercurrent_Cis50.txt"),
+        75: str(DATA / "OI_countercurrent_Cis75.txt"),
+        100: str(DATA / "OI_countercurrent_Cis100.txt"),
+        125: str(DATA / "OI_countercurrent_Cis125.txt"),
+        150: str(DATA / "OI_countercurrent_Cis150.txt"),
     },
     "Adjusted outside-in": {
-        50: "adjusted_OI_countercurrent_Cis50.txt",
-        75: "adjusted_OI_countercurrent_Cis75.txt",
-        100: "adjusted_OI_countercurrent_Cis100.txt",
-        125: "adjusted_OI_countercurrent_Cis125.txt",
-        150: "adjusted_OI_countercurrent_Cis150.txt",
+        50: str(DATA / "adjusted_OI_countercurrent_Cis50.txt"),
+        75: str(DATA / "adjusted_OI_countercurrent_Cis75.txt"),
+        100: str(DATA / "adjusted_OI_countercurrent_Cis100.txt"),
+        125: str(DATA / "adjusted_OI_countercurrent_Cis125.txt"),
+        150: str(DATA / "adjusted_OI_countercurrent_Cis150.txt"),
     },
 }
 
@@ -1248,15 +1252,21 @@ def load_flux_file_auto_time(filepath):
     return time_min, flux_mol_s
 
 
-def compute_model_derived_clearance(filepath, config_name):
+def compute_model_derived_clearance(filepath, config_name, c_in=None):
+    """Clearance using inlet concentration c_in [mol/m³].
+
+    For the c_is sweep, pass the per-case inlet (µM/1000). Default keeps
+    the section-global C_in (0.1 mol/m³ = 100 µM).
+    """
     time_min, flux_mol_s = load_flux_file_auto_time(filepath)
 
     time_sec = time_min * 60.0
-    total_mol = np.trapz(flux_mol_s, time_sec)
+    total_mol = trapezoid(flux_mol_s, x=time_sec)
 
     A_m2 = area_m2_by_config[config_name]
+    c_in_used = C_in if c_in is None else c_in
 
-    CL_model_m_s = total_mol / (time_sec[-1] * A_m2 * C_in)
+    CL_model_m_s = total_mol / (time_sec[-1] * A_m2 * c_in_used)
     CL_model_uL_min_cm2 = abs(CL_model_m_s * mps_to_uL_min_cm2)
 
     return CL_model_uL_min_cm2
@@ -1281,7 +1291,7 @@ def save_current_figure(filename):
         bbox_inches="tight"
     )
 
-    plt.show()
+    maybe_show()
 
 
 def add_horizontal_bar_labels(
@@ -1341,7 +1351,12 @@ for config_name, files_for_config in config_files.items():
                 f"Missing file for {config_name}, c_is={cis}: {filepath}"
             )
 
-        clearance = compute_model_derived_clearance(filepath, config_name)
+        # Match clearance denominator to the swept inlet concentration
+        clearance = compute_model_derived_clearance(
+            filepath,
+            config_name,
+            c_in=um_to_mol_per_m3(cis),
+        )
 
         clearance_by_config[config_name].append(clearance)
 
@@ -1532,8 +1547,7 @@ area_m2_by_config = {
 
 mps_to_uL_min_cm2 = 6e6
 
-OUTPUT_DIR = "Qblood_sweep_model_derived_clearance_plots"
-os.makedirs(OUTPUT_DIR, exist_ok=True)
+OUTPUT_DIR = str(figures_dir("parameter_sensitivity", "Qblood_sweep_model_derived_clearance_plots"))
 
 # ============================================================
 # 2) FONT SETTINGS
@@ -1558,25 +1572,25 @@ reference_Qblood = 6
 
 config_files = {
     "Inside-out": {
-        4: "IO_countercurrent_Qblood4.txt",
-        5: "IO_countercurrent_Qblood5.txt",
-        6: "IO_countercurrent_Qblood6.txt",
-        7: "IO_countercurrent_Qblood7.txt",
-        8: "IO_countercurrent_Qblood8.txt",
+        4: str(DATA / "IO_countercurrent_Qblood4.txt"),
+        5: str(DATA / "IO_countercurrent_Qblood5.txt"),
+        6: str(DATA / "IO_countercurrent_Qblood6.txt"),
+        7: str(DATA / "IO_countercurrent_Qblood7.txt"),
+        8: str(DATA / "IO_countercurrent_Qblood8.txt"),
     },
     "Outside-in": {
-        4: "OI_countercurrent_Qblood4.txt",
-        5: "OI_countercurrent_Qblood5.txt",
-        6: "OI_countercurrent_Qblood6.txt",
-        7: "OI_countercurrent_Qblood7.txt",
-        8: "OI_countercurrent_Qblood8.txt",
+        4: str(DATA / "OI_countercurrent_Qblood4.txt"),
+        5: str(DATA / "OI_countercurrent_Qblood5.txt"),
+        6: str(DATA / "OI_countercurrent_Qblood6.txt"),
+        7: str(DATA / "OI_countercurrent_Qblood7.txt"),
+        8: str(DATA / "OI_countercurrent_Qblood8.txt"),
     },
     "Adjusted outside-in": {
-        4: "adjusted_OI_countercurrent_Qblood4.txt",
-        5: "adjusted_OI_countercurrent_Qblood5.txt",
-        6: "adjusted_OI_countercurrent_Qblood6.txt",
-        7: "adjusted_OI_countercurrent_Qblood7.txt",
-        8: "adjusted_OI_countercurrent_Qblood8.txt",
+        4: str(DATA / "adjusted_OI_countercurrent_Qblood4.txt"),
+        5: str(DATA / "adjusted_OI_countercurrent_Qblood5.txt"),
+        6: str(DATA / "adjusted_OI_countercurrent_Qblood6.txt"),
+        7: str(DATA / "adjusted_OI_countercurrent_Qblood7.txt"),
+        8: str(DATA / "adjusted_OI_countercurrent_Qblood8.txt"),
     },
 }
 
@@ -1611,7 +1625,7 @@ def compute_model_derived_clearance(filepath, config_name):
 
     time_sec = time_min * 60.0
 
-    total_mol = np.trapz(flux_mol_s, time_sec)
+    total_mol = trapezoid(flux_mol_s, x=time_sec)
 
     A_m2 = area_m2_by_config[config_name]
 
@@ -1653,7 +1667,7 @@ def save_current_figure(filename):
         bbox_inches="tight"
     )
 
-    plt.show()
+    maybe_show()
 
 
 def add_horizontal_bar_labels(
@@ -1947,8 +1961,7 @@ area_m2_by_config = {
 
 mps_to_uL_min_cm2 = 6e6
 
-OUTPUT_DIR = "Qdial_sweep_model_derived_clearance_plots"
-os.makedirs(OUTPUT_DIR, exist_ok=True)
+OUTPUT_DIR = str(figures_dir("parameter_sensitivity", "Qdial_sweep_model_derived_clearance_plots"))
 
 # ============================================================
 # 2) FONT SETTINGS
@@ -1973,28 +1986,28 @@ reference_Qdial = 9
 
 config_files = {
     "Inside-out": {
-        0: "IO_countercurrent_Qdial0.txt",
-        3: "IO_countercurrent_Qdial3.txt",
-        6: "IO_countercurrent_Qdial6.txt",
-        9: "IO_countercurrent_Qdial9.txt",
-        12: "IO_countercurrent_Qdial12.txt",
-        15: "IO_countercurrent_Qdial15.txt",
+        0: str(DATA / "IO_countercurrent_Qdial0.txt"),
+        3: str(DATA / "IO_countercurrent_Qdial3.txt"),
+        6: str(DATA / "IO_countercurrent_Qdial6.txt"),
+        9: str(DATA / "IO_countercurrent_Qdial9.txt"),
+        12: str(DATA / "IO_countercurrent_Qdial12.txt"),
+        15: str(DATA / "IO_countercurrent_Qdial15.txt"),
     },
     "Outside-in": {
-        0: "OI_countercurrent_Qdial0.txt",
-        3: "OI_countercurrent_Qdial3.txt",
-        6: "OI_countercurrent_Qdial6.txt",
-        9: "OI_countercurrent_Qdial9.txt",
-        12: "OI_countercurrent_Qdial12.txt",
-        15: "OI_countercurrent_Qdial15.txt",
+        0: str(DATA / "OI_countercurrent_Qdial0.txt"),
+        3: str(DATA / "OI_countercurrent_Qdial3.txt"),
+        6: str(DATA / "OI_countercurrent_Qdial6.txt"),
+        9: str(DATA / "OI_countercurrent_Qdial9.txt"),
+        12: str(DATA / "OI_countercurrent_Qdial12.txt"),
+        15: str(DATA / "OI_countercurrent_Qdial15.txt"),
     },
     "Adjusted outside-in": {
-        0: "adjustedOI_countercurrent_Qdial0.txt",
-        3: "adjustedOI_countercurrent_Qdial3.txt",
-        6: "adjusted_OI_countercurrent_Qdial6.txt",
-        9: "adjusted_OI_countercurrent_Qdial9.txt",
-        12: "adjusted_OI_countercurrent_Qdial12.txt",
-        15: "adjusted_OI_countercurrent_Qdial15.txt",
+        0: str(DATA / "adjustedOI_countercurrent_Qdial0.txt"),
+        3: str(DATA / "adjustedOI_countercurrent_Qdial3.txt"),
+        6: str(DATA / "adjusted_OI_countercurrent_Qdial6.txt"),
+        9: str(DATA / "adjusted_OI_countercurrent_Qdial9.txt"),
+        12: str(DATA / "adjusted_OI_countercurrent_Qdial12.txt"),
+        15: str(DATA / "adjusted_OI_countercurrent_Qdial15.txt"),
     },
 }
 
@@ -2026,7 +2039,7 @@ def compute_model_derived_clearance(filepath, config_name):
     time_min, flux_mol_s = load_flux_file_auto_time(filepath)
 
     time_sec = time_min * 60.0
-    total_mol = np.trapz(flux_mol_s, time_sec)
+    total_mol = trapezoid(flux_mol_s, x=time_sec)
 
     A_m2 = area_m2_by_config[config_name]
 
@@ -2055,7 +2068,7 @@ def save_current_figure(filename):
         bbox_inches="tight"
     )
 
-    plt.show()
+    maybe_show()
 
 
 def add_horizontal_bar_labels(
