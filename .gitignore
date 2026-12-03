@@ -1,0 +1,15 @@
+
+__pycache__/
+*.pyc
+
+# Generated post-processing plots (recreate with: python src/<script>.py)
+concentration_profile_z*.png
+velocity_profile_clean.png
+figures/clearance_analysis/
+figures/flow_direction_analysis/
+figures/multifiber_clearance/
+figures/parameter_sensitivity/
+figures/mesh_sensitivity_analysis/
+figures/msa_multifiber/
+figures/radial_profiles_*/
+figures/velocity_and_pressure_analysis/

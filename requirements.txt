@@ -1,0 +1,5 @@
+numpy>=1.22
+matplotlib>=3.7
+pandas>=2.0
+scipy>=1.10
+# Note: postprocess_utils.trapezoid works on NumPy 1.x (np.trapz) and 2.x (np.trapezoid)

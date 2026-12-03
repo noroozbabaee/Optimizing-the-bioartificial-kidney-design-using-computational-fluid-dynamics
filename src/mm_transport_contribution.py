@@ -9,10 +9,12 @@ Original file is located at
 
 import pandas as pd
 import numpy as np
+from postprocess_utils import trapezoid, maybe_show, data_dir as get_data_dir, figures_dir, resolve_data_file
+
 from pathlib import Path
 import matplotlib.pyplot as plt
 
-data_dir = Path(".")
+data_dir = get_data_dir("mm_transport_contribution")
 
 cases = [
     #("IO", "baseline"),
@@ -74,14 +76,14 @@ plt.legend()
 plt.grid(True)
 
 plt.tight_layout()
-plt.show()
+maybe_show()
 
 import pandas as pd
 import numpy as np
 from pathlib import Path
 import matplotlib.pyplot as plt
 
-data_dir = Path(".")
+data_dir = get_data_dir("mm_transport_contribution")
 
 cases = [
     "IO",
@@ -145,5 +147,5 @@ plt.legend()
 plt.grid(True)
 
 plt.tight_layout()
-plt.show()
+maybe_show()
 

@@ -11,6 +11,11 @@
 
 ¹ Ghent University  
 ² Maastricht University
+
+> **Student / pipeline guide (equations, parameters, diagnosed issues, COMSOL steps):**  
+> **[`SURFACE_OAT1_PIPELINE_README.md`](SURFACE_OAT1_PIPELINE_README.md)**  
+> Short university COMSOL run card: [`comsol/RUN_ON_UNIVERSITY_COMSOL.md`](comsol/RUN_ON_UNIVERSITY_COMSOL.md)
+
 ## Project Overview
 
 This project investigates the transport and clearance of the protein-bound uremic toxin (PBUT) indoxyl sulfate (IS) in bioartificial kidney hollow-fiber systems using computational fluid dynamics (CFD) simulations in COMSOL Multiphysics.
@@ -210,6 +215,30 @@ Additional simulations were performed with varying $V_{\max}$ values to evaluate
 
 A split cell-layer model was also investigated to distinguish between basolateral and apical transport behavior.
 
+## Surface OAT1 formulation and fair IO vs OI
+
+The original cell-domain Michaelis–Menten term smears OAT1 through the full epithelial thickness. The corrected models keep the polymer membrane as **one diffusion domain** and move active transport to **surfaces**:
+
+1. No volumetric reaction in the cell.
+2. Reversible OAT1 at the **membrane–cell** face (separate concentrations `is` and `isc`).
+3. Apical efflux at the **cell–dialysate** face.
+
+**Run these on university COMSOL** (File → Open the Java file). Step-by-step: `comsol/RUN_ON_UNIVERSITY_COMSOL.md`.
+
+| Java model | Role |
+|---|---|
+| `comsol/BAK_IO_OAT1_SurfaceFlux.java` | Inside-out reference |
+| `comsol/BAK_OI_OAT1_SurfaceFlux.java` | Thesis outside-in (control, unfair) |
+| `comsol/BAK_OI_fair_OAT1_SurfaceFlux.java` | Fair outside-in: same OAT1 area and blood volume as IO |
+
+Export flux tables into `data/comsol_surface_oat1/<IO|OI_original|OI_fair>/`, then:
+
+```text
+python3 src/comsol_io_oi_comparison.py
+```
+
+Geometry equations live in `src/bak_geometries.py`. A 1D radial diagnostic (IO only, not the fair comparison) is still `python3 src/oat1_surface_flux_model.py`.
+
 ---
 
 # Numerical Implementation
@@ -314,6 +343,15 @@ The figures included in this repository were generated from data exported from C
 
 All Python scripts are located in the src folder. The required input data files can be found in the data folder, organized under the corresponding Python script name. Each subfolder contains the .txt files needed to run the associated Python code and reproduce the figures.
 
+Scripts resolve data paths from the repository root (via `src/postprocess_utils.py`), so you can run them from the repo root, for example:
+
+```bash
+pip install -r requirements.txt
+python src/clearance_analysis.py
+```
+
+Generated figures are written under `figures/<analysis_name>/`. Set `BAK_NO_SHOW=1` to skip interactive window display (useful for headless/CI runs).
+
 A PDF version of the complete master thesis is included in this repository and can be found at:
 `thesis/masterproef-Floriene_Holvoet.pdf`
 
@@ -346,10 +384,14 @@ https://ugentbe-my.sharepoint.com/:u:/r/personal/floriene_holvoet_ugent_be/Docum
 | `Figure 9.19` | Sensitivity of clearance to dialysate flow rate | `src/parameter_sensitivity.py` |
 | `Figure 9.20` | Split cell-layer model: clearance sensitivity to apical `Km` | `src/split_cell_layer_analysis.py` |
 | `Figure 9.21` | Split cell-layer model: cell-to-dialysate transport sensitivity to apical `Km` | `src/split_cell_layer_analysis.py` |
-| `Figure 9.22` | Michaelis-Menten contribution ratio for `Vmax = 10^6` | `src/MM_transport_contribution.py` |
-| `Figure 9.23` | Michaelis-Menten contribution ratio for `Vmax = 10^9` | `src/MM_transport_contribution.py` |
+| `Figure 9.22` | Michaelis-Menten contribution ratio for `Vmax = 10^6` | `src/mm_transport_contribution.py` |
+| `Figure 9.23` | Michaelis-Menten contribution ratio for `Vmax = 10^9` | `src/mm_transport_contribution.py` |
+| `Figure 8.6 (multifiber MSA)` | Multifiber mesh sensitivity probes | `src/msa_multifiber.py` |
 | `Figure 9.25` | Total multifiber clearance under countercurrent conditions | `src/multifiber_clearance.py` |
 | `Figure 9.26` | Individual fiber clearance in multifiber configurations | `src/multifiber_clearance.py` |
+| Surface OAT1 | 1D radial diagnostic (IO only) | `src/oat1_surface_flux_model.py` |
+| Surface OAT1 | Journal figures from 1D tables | `src/paper_figures_oat1.py` |
+| IO vs OI | COMSOL export comparison (fair pair) | `src/comsol_io_oi_comparison.py` |
 
 
 ## Software

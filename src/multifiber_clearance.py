@@ -9,6 +9,10 @@ Original file is located at
 
 import os
 import numpy as np
+from postprocess_utils import maybe_show, data_dir as get_data_dir, figures_dir, cumulative_trapezoid
+
+DATA = get_data_dir("multifiber_clearance")
+
 import matplotlib.pyplot as plt
 
 # ============================================================
@@ -19,30 +23,29 @@ C_in = 0.1
 T_min = 240
 mps_to_uL_min_cm2 = 6e6
 
-OUTPUT_DIR = "combined_IO_OI_model_derived_clearance_plots"
-os.makedirs(OUTPUT_DIR, exist_ok=True)
+OUTPUT_DIR = str(figures_dir("multifiber_clearance", "combined_IO_OI_model_derived_clearance_plots"))
 
 setups = {
     "Inside-out": {
         "A_mm2": 31.42,
         "color": "tab:blue",
         "files": {
-            "Fiber 1": "totalnormalflux_IO_multifibre_countercurrent_240mins_fiber1.txt",
-            "Fiber 2": "totalnormalflux_IO_multifibre_countercurrent_240mins_fiber2.txt",
-            "Fiber 3": "totalnormalflux_IO_multifibre_countercurrent_240mins_fiber3.txt",
-            "Fiber 4": "totalnormalflux_IO_multifibre_countercurrent_240mins_fiber4.txt",
-            "Fiber 5": "totalnormalflux_IO_multifibre_countercurrent_240mins_fiber5.txt",
+            "Fiber 1": str(DATA / "totalnormalflux_IO_multifibre_countercurrent_240mins_fiber1.txt"),
+            "Fiber 2": str(DATA / "totalnormalflux_IO_multifibre_countercurrent_240mins_fiber2.txt"),
+            "Fiber 3": str(DATA / "totalnormalflux_IO_multifibre_countercurrent_240mins_fiber3.txt"),
+            "Fiber 4": str(DATA / "totalnormalflux_IO_multifibre_countercurrent_240mins_fiber4.txt"),
+            "Fiber 5": str(DATA / "totalnormalflux_IO_multifibre_countercurrent_240mins_fiber5.txt"),
         },
     },
     "Outside-in": {
         "A_mm2": 21.36,
         "color": "tab:orange",
         "files": {
-            "Fiber 1": "totalnormalflux_OI_multifibre_countercurrent_240mins_fiber1.txt",
-            "Fiber 2": "totalnormalflux_OI_multifibre_countercurrent_240mins_fiber2.txt",
-            "Fiber 3": "totalnormalflux_OI_multifibre_countercurrent_240mins_fiber3.txt",
-            "Fiber 4": "totalnormalflux_OI_multifibre_countercurrent_240mins_fiber4.txt",
-            "Fiber 5": "totalnormalflux_OI_multifibre_countercurrent_240mins_fiber5.txt",
+            "Fiber 1": str(DATA / "totalnormalflux_OI_multifibre_countercurrent_240mins_fiber1.txt"),
+            "Fiber 2": str(DATA / "totalnormalflux_OI_multifibre_countercurrent_240mins_fiber2.txt"),
+            "Fiber 3": str(DATA / "totalnormalflux_OI_multifibre_countercurrent_240mins_fiber3.txt"),
+            "Fiber 4": str(DATA / "totalnormalflux_OI_multifibre_countercurrent_240mins_fiber4.txt"),
+            "Fiber 5": str(DATA / "totalnormalflux_OI_multifibre_countercurrent_240mins_fiber5.txt"),
         },
     },
 }
@@ -90,7 +93,7 @@ def compute_running_average_clearance(time_min, flux_mol_s, A_m2):
 def save_current_figure(filename):
     plt.tight_layout()
     plt.savefig(os.path.join(OUTPUT_DIR, filename), dpi=300)
-    plt.show()
+    maybe_show()
 
 
 # ============================================================
@@ -168,6 +171,10 @@ save_current_figure(
 # ============================================================
 # 5) PLOT 2: TOTAL CLEARANCE, INSIDE-OUT AND OUTSIDE-IN TOGETHER
 # ============================================================
+# NOTE: "total" here is the arithmetic sum of the five per-fiber
+# area-normalized clearances (each already uses that config's A).
+# This is a comparative device-level metric used in the thesis plots,
+# not a re-derivation of clearance from a single combined flux integral.
 
 total_clearance_values = {
     setup_name: sum(clearance_240_values[setup_name].values())

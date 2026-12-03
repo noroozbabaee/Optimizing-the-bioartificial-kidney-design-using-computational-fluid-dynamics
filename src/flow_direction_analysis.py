@@ -8,6 +8,11 @@ Original file is located at
 """
 
 import numpy as np
+from postprocess_utils import trapezoid, maybe_show, data_dir as get_data_dir, figures_dir
+
+DATA = get_data_dir("flow_direction_analysis")
+OUT = figures_dir("flow_direction_analysis")
+
 import matplotlib.pyplot as plt
 
 def read_comsol_file(file_path):
@@ -42,11 +47,25 @@ def read_comsol_file(file_path):
     return arc, conc
 
 
-def flip_curve(conc):
-    return conc[::-1]
+def flip_curve(arc, conc):
+    """Reverse axial orientation of both coordinates together.
+
+    Flipping concentration alone would mis-assign values to axial positions.
+    After reversing, sort by arc so np.interp receives an increasing x-axis.
+    """
+    arc_f = np.asarray(arc, dtype=float)[::-1].copy()
+    conc_f = np.asarray(conc, dtype=float)[::-1].copy()
+    order = np.argsort(arc_f)
+    return arc_f[order], conc_f[order]
 
 
 def interpolate_to_common_x(x1, y1, x2, y2):
+    # np.interp requires increasing xp
+    o1 = np.argsort(x1)
+    o2 = np.argsort(x2)
+    x1, y1 = x1[o1], y1[o1]
+    x2, y2 = x2[o2], y2[o2]
+
     x_min = max(np.min(x1), np.min(x2))
     x_max = min(np.max(x1), np.max(x2))
     n_points = max(len(x1), len(x2))
@@ -61,10 +80,10 @@ def interpolate_to_common_x(x1, y1, x2, y2):
 # -----------------------------
 # File paths
 # -----------------------------
-blood_co_file = "concentration_blood_cocurrent_insideout_longerz.txt"
-dial_co_file = "concentration_dialysate_cocurrent_insideout_longerz.txt"
-blood_counter_file = "concentration_blood_countercurrent_insideout_longerz.txt"
-dial_counter_file = "concentration_dialysate_countercurrent_insideout_longerz.txt"
+blood_co_file = str(DATA / "concentration_blood_cocurrent_insideout_longerz.txt")
+dial_co_file = str(DATA / "concentration_dialysate_cocurrent_insideout_longerz.txt")
+blood_counter_file = str(DATA / "concentration_blood_countercurrent_insideout_longerz.txt")
+dial_counter_file = str(DATA / "concentration_dialysate_countercurrent_insideout_longerz.txt")
 
 
 # -----------------------------
@@ -80,11 +99,11 @@ arc_dial_counter, conc_dial_counter = read_comsol_file(dial_counter_file)
 # -----------------------------
 # Flip all four curves
 # -----------------------------
-conc_blood_co = flip_curve(conc_blood_co)
-conc_dial_co = flip_curve(conc_dial_co)
+arc_blood_co, conc_blood_co = flip_curve(arc_blood_co, conc_blood_co)
+arc_dial_co, conc_dial_co = flip_curve(arc_dial_co, conc_dial_co)
 
-conc_blood_counter = flip_curve(conc_blood_counter)
-conc_dial_counter = flip_curve(conc_dial_counter)
+arc_blood_counter, conc_blood_counter = flip_curve(arc_blood_counter, conc_blood_counter)
+arc_dial_counter, conc_dial_counter = flip_curve(arc_dial_counter, conc_dial_counter)
 
 
 # -----------------------------
@@ -99,7 +118,8 @@ plt.title("Co-current Flow: Blood vs Dialysate")
 plt.grid(True, alpha=0.3)
 plt.legend()
 plt.tight_layout()
-plt.show()
+plt.savefig(OUT / "cocurrent_blood_vs_dialysate.png", dpi=300)
+maybe_show()
 
 
 # -----------------------------
@@ -114,7 +134,8 @@ plt.title("Countercurrent Flow: Blood vs Dialysate")
 plt.grid(True, alpha=0.3)
 plt.legend()
 plt.tight_layout()
-plt.show()
+plt.savefig(OUT / "countercurrent_blood_vs_dialysate.png", dpi=300)
+maybe_show()
 
 
 # -----------------------------
@@ -147,14 +168,15 @@ plt.title("Concentration Difference Along Axial Length")
 plt.grid(True, alpha=0.3)
 plt.legend()
 plt.tight_layout()
-plt.show()
+plt.savefig(OUT / "concentration_difference_axial.png", dpi=300)
+maybe_show()
 
 
 # -----------------------------
 # Quantify which one is larger
 # -----------------------------
-area_co = np.trapz(diff_co, x_co)
-area_counter = np.trapz(diff_counter, x_counter)
+area_co = trapezoid(diff_co, x=x_co)
+area_counter = trapezoid(diff_counter, x=x_counter)
 
 max_diff_co = np.max(diff_co)
 max_diff_counter = np.max(diff_counter)

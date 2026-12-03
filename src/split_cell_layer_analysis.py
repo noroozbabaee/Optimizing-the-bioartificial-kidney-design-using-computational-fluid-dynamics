@@ -9,16 +9,21 @@ Original file is located at
 
 from pathlib import Path
 import numpy as np
+from postprocess_utils import (
+    trapezoid, maybe_show, data_dir as get_data_dir, figures_dir,
+    AREA_MM2_BY_CONFIG,
+)
+
 import pandas as pd
 import matplotlib.pyplot as plt
 
 # Use the folder where your notebook/script is running
-data_dir = Path(".")
+data_dir = get_data_dir("split_cell_layer_analysis")
 
 configs = {
     "Inside-out": "totalnormalfluxCD_insideoutcountercurrent_splitcell_Km2_{}.txt",
-    "outside-in": "totalnormalfluxCD_outsideincountercurrent_splitcell_Km2_{}.txt",
-    "adjusted outside-in": "totalnormalfluxCD_adjustedoutsideincountercurrent_splitcell_Km2_{}.txt",
+    "Outside-in": "totalnormalfluxCD_outsideincountercurrent_splitcell_Km2_{}.txt",
+    "Adjusted outside-in": "totalnormalfluxCD_adjustedoutsideincountercurrent_splitcell_Km2_{}.txt",
 }
 
 km_values = [5, 10, 15, 20]
@@ -92,7 +97,7 @@ ax.spines["top"].set_visible(False)
 ax.spines["right"].set_visible(False)
 
 plt.tight_layout()
-plt.show()
+maybe_show()
 
 print(plot_df)
 
@@ -106,11 +111,10 @@ import matplotlib.pyplot as plt
 # ============================================================
 
 C_in = 0.1                 # mol/m^3
-A_cm2 = 0.13               # membrane area in cm^2
-A_m2 = A_cm2 * 1e-4        # convert cm^2 to m^2
+area_mm2_by_config = dict(AREA_MM2_BY_CONFIG)
 mps_to_uL_min_cm2 = 6e6    # m/s to uL/(min*cm^2)
 
-data_dir = Path(".")
+data_dir = get_data_dir("split_cell_layer_analysis")
 
 # ============================================================
 # 2) FILE TEMPLATES FOR THE 3 CONFIGURATIONS
@@ -140,14 +144,15 @@ def read_flux_file(file_path):
     return df
 
 
-def compute_model_derived_clearance(df):
+def compute_model_derived_clearance(df, config_name):
     time_min = df["time_min"].to_numpy()
     flux_mol_s = df["flux_mol_s"].to_numpy()
 
     time_sec = time_min * 60.0
 
-    total_mol = np.trapz(flux_mol_s, time_sec)
+    total_mol = trapezoid(flux_mol_s, x=time_sec)
 
+    A_m2 = area_mm2_by_config[config_name] * 1e-6
     CL_model_m_s = total_mol / (time_sec[-1] * A_m2 * C_in)
 
     CL_model_uL_min_cm2 = abs(CL_model_m_s * mps_to_uL_min_cm2)
@@ -173,7 +178,7 @@ for config_name, filename_template in configs.items():
 
         df = read_flux_file(file_path)
 
-        clearance, total_mol = compute_model_derived_clearance(df)
+        clearance, total_mol = compute_model_derived_clearance(df, config_name)
 
         clearance_data[config_name][km] = clearance
         total_mol_data[config_name][km] = total_mol
@@ -232,7 +237,7 @@ ax.spines["top"].set_visible(False)
 ax.spines["right"].set_visible(False)
 
 plt.tight_layout()
-plt.show()
+maybe_show()
 
 # ============================================================
 # 7) PRINT TABLES
